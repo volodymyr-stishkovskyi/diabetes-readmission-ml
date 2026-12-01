@@ -1,0 +1,51 @@
+,kind,dtype,unique,missing_%,example
+encounter_id,identifier,int64,101766,0.0,2278392
+patient_nbr,identifier,int64,71518,0.0,8222157
+race,nominal,str,5,2.23,Caucasian
+gender,nominal,str,3,0.0,Female
+age,ordinal (10-year band),str,10,0.0,[0-10)
+weight,nominal,str,9,96.86,[75-100)
+admission_type_id,nominal (integer code),int64,8,0.0,6
+discharge_disposition_id,nominal (integer code),int64,26,0.0,25
+admission_source_id,nominal (integer code),int64,17,0.0,1
+time_in_hospital,numeric (count),int64,14,0.0,1
+payer_code,nominal,str,17,39.56,MC
+medical_specialty,nominal,str,72,49.08,Pediatrics-Endocrinology
+num_lab_procedures,numeric (count),int64,118,0.0,41
+num_procedures,numeric (count),int64,7,0.0,0
+num_medications,numeric (count),int64,75,0.0,1
+number_outpatient,numeric (count),int64,39,0.0,0
+number_emergency,numeric (count),int64,33,0.0,0
+number_inpatient,numeric (count),int64,21,0.0,0
+diag_1,nominal,str,716,0.02,250.83
+diag_2,nominal,str,748,0.35,250.01
+diag_3,nominal,str,789,1.4,255
+number_diagnoses,numeric (count),int64,16,0.0,1
+max_glu_serum,nominal,str,4,0.0,None
+A1Cresult,nominal,str,4,0.0,None
+metformin,nominal (drug: No/Steady/Up/Down),str,4,0.0,No
+repaglinide,nominal (drug: No/Steady/Up/Down),str,4,0.0,No
+nateglinide,nominal (drug: No/Steady/Up/Down),str,4,0.0,No
+chlorpropamide,nominal (drug: No/Steady/Up/Down),str,4,0.0,No
+glimepiride,nominal (drug: No/Steady/Up/Down),str,4,0.0,No
+acetohexamide,nominal (drug: No/Steady/Up/Down),str,2,0.0,No
+glipizide,nominal (drug: No/Steady/Up/Down),str,4,0.0,No
+glyburide,nominal (drug: No/Steady/Up/Down),str,4,0.0,No
+tolbutamide,nominal (drug: No/Steady/Up/Down),str,2,0.0,No
+pioglitazone,nominal (drug: No/Steady/Up/Down),str,4,0.0,No
+rosiglitazone,nominal (drug: No/Steady/Up/Down),str,4,0.0,No
+acarbose,nominal (drug: No/Steady/Up/Down),str,4,0.0,No
+miglitol,nominal (drug: No/Steady/Up/Down),str,4,0.0,No
+troglitazone,nominal (drug: No/Steady/Up/Down),str,2,0.0,No
+tolazamide,nominal (drug: No/Steady/Up/Down),str,3,0.0,No
+examide,nominal (drug: No/Steady/Up/Down),str,1,0.0,No
+citoglipton,nominal (drug: No/Steady/Up/Down),str,1,0.0,No
+insulin,nominal (drug: No/Steady/Up/Down),str,4,0.0,No
+glyburide-metformin,nominal (drug: No/Steady/Up/Down),str,4,0.0,No
+glipizide-metformin,nominal (drug: No/Steady/Up/Down),str,2,0.0,No
+glimepiride-pioglitazone,nominal (drug: No/Steady/Up/Down),str,2,0.0,No
+metformin-rosiglitazone,nominal (drug: No/Steady/Up/Down),str,2,0.0,No
+metformin-pioglitazone,nominal (drug: No/Steady/Up/Down),str,2,0.0,No
+change,nominal,str,2,0.0,No
+diabetesMed,nominal,str,2,0.0,No
+readmitted,label,str,3,0.0,NO
