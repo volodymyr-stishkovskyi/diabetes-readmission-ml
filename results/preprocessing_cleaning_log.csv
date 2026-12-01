@@ -1,0 +1,7 @@
+name,reason,rows_before,rows_after,columns_before,columns_after,rows_removed
+"Drop weight, examide, citoglipton",weight 96.9% missing; examide and citoglipton are constant ('No'),101766,101766,50,47,0
+Remove expired / hospice discharges,"codes 11,13,14,19,20,21: the patient cannot be readmitted or is in end-of-life care",101766,99343,47,47,2423
+Remove gender 'Unknown/Invalid',3 records with an invalid value,99343,99340,47,47,3
+Missing race / payer / specialty -> 'Unknown',missingness itself is informative and too large to drop rows,99340,99340,47,47,0
+Admission / discharge / source ids -> labelled categories,integer codes are nominal; NULL / Not Mapped / Not Available collapse into 'Unknown',99340,99340,47,47,0
+ICD-9 diagnoses -> 9 clinical groups,~700 codes per column are too sparse; grouping follows Strack et al. (2014),99340,99340,47,47,0
