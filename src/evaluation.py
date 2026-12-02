@@ -121,3 +121,38 @@ def paired_bootstrap(
         "ci_high": float(high),
         "p_value": float(p_value),
     }
+
+
+def cost_curve(
+    y_true: np.ndarray, proba: np.ndarray, thresholds: np.ndarray, cost_fn: float, cost_fp: float
+) -> pd.DataFrame:
+    """Confusion counts and expected misclassification cost per patient for every threshold.
+
+    A patient is flagged when proba >= threshold. Correct decisions cost 0; the cost of the
+    intervention itself is folded into cost_fp (an unnecessary follow-up for a patient who would
+    not have returned).
+    """
+    y_true, proba = np.asarray(y_true), np.asarray(proba)
+    positives = y_true == 1
+    rows = []
+    for threshold in thresholds:
+        flagged = proba >= threshold
+        tp = int((flagged & positives).sum())
+        fp = int((flagged & ~positives).sum())
+        fn = int((~flagged & positives).sum())
+        rows.append({
+            "threshold": float(threshold), "tp": tp, "fp": fp, "fn": fn, "tn": len(y_true) - tp - fp - fn,
+            "flagged_share": flagged.mean(),
+            "recall": tp / positives.sum(),
+            "precision": tp / (tp + fp) if tp + fp else 0.0,
+            "cost_per_patient": (cost_fn * fn + cost_fp * fp) / len(y_true),
+        })
+    return pd.DataFrame(rows)
+
+
+def cost_optimal_threshold(
+    y_true: np.ndarray, proba: np.ndarray, thresholds: np.ndarray, cost_fn: float, cost_fp: float
+) -> pd.Series:
+    """Row of `cost_curve` with the lowest expected cost (first one on ties)."""
+    curve = cost_curve(y_true, proba, thresholds, cost_fn, cost_fp)
+    return curve.loc[curve["cost_per_patient"].idxmin()]

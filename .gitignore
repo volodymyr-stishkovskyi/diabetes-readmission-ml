@@ -6,3 +6,6 @@ data/
 # Assignment brief and other students' example reports: not ours to publish
 *.pdf
 .DS_Store
+
+# Personal defence notes, not part of the submission
+DEFENCE_QA.md

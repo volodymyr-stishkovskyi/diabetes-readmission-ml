@@ -33,10 +33,13 @@ Supervised binary classification on the UCI **Diabetes 130-US Hospitals for Year
 
    | Flag | What happens | Run time (8-core i9-9880H, 16 GB) |
    |---|---|---|
-   | `False` (default) | best parameters are loaded from `results/best_params.json` | ~15 min |
-   | `True` | `RandomizedSearchCV` for Random Forest and XGBoost is re-run and the JSON is overwritten | ~37 min |
+   | `False` (default) | best parameters are loaded from `results/best_params.json` | ~30 min |
+   | `True` | `RandomizedSearchCV` for Random Forest and XGBoost is re-run and the JSON is overwritten | ~55 min |
 
-   Every random step uses `random_state=42`, so both modes give the same results.
+   Every random step uses `random_state=42`, so both modes give the same metrics (timings vary between machines).
+
+   **Without running anything:** `notebooks/diabetes_readmission.html` is the fully executed notebook with every
+   output and figure.
 
 3. Run the unit tests:
 
@@ -58,4 +61,5 @@ Supervised binary classification on the UCI **Diabetes 130-US Hospitals for Year
 | `src/plots.py` | Shared figure style, 300 dpi export |
 | `figures/` | All figures used in the report (PNG, 300 dpi) |
 | `results/` | Tables used in the report (CSV); `metrics.csv` is the summary of all models |
+| `RESULTS_SUMMARY.md` | Every number, figure and reference needed for the written report |
 | `tests/` | Unit tests for `src/` |

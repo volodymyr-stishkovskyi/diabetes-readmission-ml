@@ -6,6 +6,8 @@ from sklearn.metrics import roc_auc_score
 from src.evaluation import (
     binary_metrics,
     bootstrap_ci,
+    cost_curve,
+    cost_optimal_threshold,
     cross_validate_model,
     paired_bootstrap,
     patient_bootstrap_indices,
@@ -69,3 +71,25 @@ def test_cross_validate_fills_every_oof_row() -> None:
     assert not np.isnan(result.oof_proba).any()
     assert len(result.folds) == 2
     assert {"roc_auc", "pr_auc", "fit_seconds"} <= set(result.folds.columns)
+
+
+def test_cost_curve_counts_and_cost() -> None:
+    y = np.array([1, 1, 0, 0, 0])
+    proba = np.array([0.9, 0.2, 0.6, 0.1, 0.05])
+
+    row = cost_curve(y, proba, np.array([0.5]), cost_fn=10, cost_fp=1).iloc[0]
+
+    assert (row.tp, row.fp, row.fn, row.tn) == (1, 1, 1, 2)
+    assert row.cost_per_patient == (10 * 1 + 1 * 1) / 5
+
+
+def test_cost_optimal_threshold_lowers_threshold_when_misses_are_expensive() -> None:
+    y = np.array([1, 1, 0, 0, 0, 0])
+    proba = np.array([0.9, 0.3, 0.5, 0.4, 0.1, 0.05])
+    grid = np.linspace(0, 1, 101)
+
+    cheap_misses = cost_optimal_threshold(y, proba, grid, cost_fn=1, cost_fp=1)
+    expensive_misses = cost_optimal_threshold(y, proba, grid, cost_fn=10, cost_fp=1)
+
+    assert expensive_misses.threshold < cheap_misses.threshold
+    assert expensive_misses.recall == 1.0
