@@ -14,6 +14,14 @@ DPI = 300
 COLOR_NEGATIVE = "#2a78d6"
 COLOR_POSITIVE = "#eb6834"
 CATEGORICAL = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
+# Models are entities of their own; they avoid blue/orange, which already mean the two classes.
+MODEL_COLORS = {
+    "Dummy (prior)": "#898781",
+    "Logistic Regression": "#1baf7a",
+    "Random Forest": "#6250d6",
+    "XGBoost": "#eda100",
+    "kNN": "#e87ba4",
+}
 DIVERGING_CMAP = "RdBu_r"  # blue <-> red with a light neutral midpoint, for correlations
 INK_PRIMARY = "#0b0b0b"
 INK_SECONDARY = "#52514e"

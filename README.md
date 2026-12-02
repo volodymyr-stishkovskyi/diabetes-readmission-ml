@@ -29,6 +29,15 @@ Supervised binary classification on the UCI **Diabetes 130-US Hospitals for Year
    Or open it interactively with `jupyter notebook notebooks/diabetes_readmission.ipynb`.
    On the first run `src/data.py` downloads the dataset zip from the UCI repository into `data/raw/`.
 
+   **Run modes.** The flag `RUN_HYPERPARAM_SEARCH` at the top of Section 5 controls the hyper-parameter search:
+
+   | Flag | What happens | Run time (8-core i9-9880H, 16 GB) |
+   |---|---|---|
+   | `False` (default) | best parameters are loaded from `results/best_params.json` | ~15 min |
+   | `True` | `RandomizedSearchCV` for Random Forest and XGBoost is re-run and the JSON is overwritten | ~37 min |
+
+   Every random step uses `random_state=42`, so both modes give the same results.
+
 3. Run the unit tests:
 
    ```bash
@@ -41,9 +50,12 @@ Supervised binary classification on the UCI **Diabetes 130-US Hospitals for Year
 |---|---|
 | `notebooks/diabetes_readmission.ipynb` | Main analysis, sections follow the assignment brief |
 | `src/data.py` | Dataset download and loading |
-| `src/features.py` | Domain mappings (ICD-9 diagnosis groups) |
+| `src/features.py` | Domain mappings (ICD-9 diagnosis groups) and engineered features |
 | `src/eda.py` | Bivariate statistics (rates with Wilson CI, chi-square, Cramér's V, single-feature AUC) |
+| `src/cleaning.py` | Logged cleaning steps (removed records, `Unknown` categories, ICD-9 grouping) |
+| `src/preprocessing.py` | `ColumnTransformer` used inside every model pipeline |
+| `src/evaluation.py` | Cross-validation on fixed folds, metrics, patient-level bootstrap |
 | `src/plots.py` | Shared figure style, 300 dpi export |
 | `figures/` | All figures used in the report (PNG, 300 dpi) |
-| `results/` | Tables used in the report (CSV) |
+| `results/` | Tables used in the report (CSV); `metrics.csv` is the summary of all models |
 | `tests/` | Unit tests for `src/` |
