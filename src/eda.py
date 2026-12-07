@@ -1,4 +1,3 @@
-"""Bivariate analysis helpers: readmission rate per category, chi-square, single-feature AUC."""
 from __future__ import annotations
 
 import numpy as np
@@ -10,7 +9,6 @@ Z_95 = 1.959964
 
 
 def wilson_interval(successes: np.ndarray, n: np.ndarray, z: float = Z_95) -> tuple[np.ndarray, np.ndarray]:
-    """95% Wilson score interval for a binomial proportion (stable for small n and rates near 0)."""
     successes = np.asarray(successes, dtype=float)
     n = np.asarray(n, dtype=float)
     p = successes / n
@@ -21,7 +19,6 @@ def wilson_interval(successes: np.ndarray, n: np.ndarray, z: float = Z_95) -> tu
 
 
 def rate_by(df: pd.DataFrame, feature: str, target: str = "target") -> pd.DataFrame:
-    """Readmission rate, count and 95% Wilson CI for every value of `feature`."""
     grouped = df.groupby(feature, observed=True, dropna=False)[target].agg(["sum", "count"])
     low, high = wilson_interval(grouped["sum"].to_numpy(), grouped["count"].to_numpy())
     return grouped.assign(
@@ -30,7 +27,6 @@ def rate_by(df: pd.DataFrame, feature: str, target: str = "target") -> pd.DataFr
 
 
 def cramers_v(confusion: pd.DataFrame) -> float:
-    """Effect size for a chi-square test; unlike the p-value it does not grow with n."""
     chi2 = chi2_contingency(confusion, correction=False)[0]
     n = confusion.to_numpy().sum()
     k = min(confusion.shape) - 1
@@ -38,7 +34,6 @@ def cramers_v(confusion: pd.DataFrame) -> float:
 
 
 def chi_square_table(df: pd.DataFrame, features: list[str], target: str = "target") -> pd.DataFrame:
-    """Chi-square test of independence and Cramer's V for each categorical feature vs target."""
     rows = []
     for feature in features:
         confusion = pd.crosstab(df[feature].fillna("Missing"), df[target])
@@ -57,10 +52,6 @@ def chi_square_table(df: pd.DataFrame, features: list[str], target: str = "targe
 
 
 def single_feature_auc(df: pd.DataFrame, features: list[str], target: str = "target") -> pd.DataFrame:
-    """ROC-AUC of each numeric feature used alone as a risk score.
-
-    Direction-free (max(AUC, 1 - AUC)): 0.5 = no signal, 1.0 = perfect separation.
-    """
     rows = []
     for feature in features:
         auc = roc_auc_score(df[target], df[feature])
@@ -69,7 +60,7 @@ def single_feature_auc(df: pd.DataFrame, features: list[str], target: str = "tar
                 "feature": feature,
                 "mean_readmitted": df.loc[df[target] == 1, feature].mean(),
                 "mean_not_readmitted": df.loc[df[target] == 0, feature].mean(),
-                "auc": max(auc, 1 - auc),
+                "auc": max(auc, 1 - auc),  # direction-free
             }
         )
     return pd.DataFrame(rows).sort_values("auc", ascending=False).reset_index(drop=True)

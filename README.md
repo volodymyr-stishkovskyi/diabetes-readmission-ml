@@ -7,7 +7,7 @@ Supervised binary classification on the UCI **Diabetes 130-US Hospitals for Year
 ## Requirements
 
 - Python 3.12 (tested with 3.12.1 on macOS)
-- ~2 GB free RAM; internet access on the first run (the dataset, 19 MB, is downloaded automatically)
+- ~2 GB free RAM; internet access on the first run (the dataset, 19 MB unzipped, is downloaded automatically)
 
 ## How to run
 
@@ -33,7 +33,7 @@ Supervised binary classification on the UCI **Diabetes 130-US Hospitals for Year
 
    | Flag | What happens | Run time (8-core i9-9880H, 16 GB) |
    |---|---|---|
-   | `False` (default) | best parameters are loaded from `results/best_params.json` | ~30 min |
+   | `False` (default) | best parameters are loaded from `results/best_params.json` | ~15–30 min |
    | `True` | `RandomizedSearchCV` for Random Forest and XGBoost is re-run and the JSON is overwritten | ~55 min |
 
    Every random step uses `random_state=42`, so both modes give the same metrics (timings vary between machines).

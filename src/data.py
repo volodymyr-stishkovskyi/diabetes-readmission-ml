@@ -1,7 +1,4 @@
-"""Download and load the UCI Diabetes 130-US Hospitals (1999-2008) dataset.
-
-Source: Strack et al. (2014), UCI ML Repository id 296, CC BY 4.0, DOI 10.24432/C5230J.
-"""
+"""UCI Diabetes 130-US Hospitals 1999-2008 (Strack et al., 2014), UCI id 296, CC BY 4.0."""
 from __future__ import annotations
 
 import io
@@ -22,15 +19,14 @@ RAW_DIR = PROJECT_ROOT / "data" / "raw"
 DATA_FILE = "diabetic_data.csv"
 MAPPING_FILE = "IDS_mapping.csv"
 EXPECTED_ROWS = 101_766
-EXPECTED_COLUMNS = 50  # 47 features + encounter_id, patient_nbr, readmitted
+EXPECTED_COLUMNS = 50
 
 
 def download_dataset(raw_dir: Path = RAW_DIR) -> Path:
-    """Download and extract the zip once; later calls reuse the local copy."""
     raw_dir.mkdir(parents=True, exist_ok=True)
     if (raw_dir / DATA_FILE).exists() and (raw_dir / MAPPING_FILE).exists():
         return raw_dir
-    # certifi's CA bundle: python.org builds on macOS ship without system root certificates
+    # python.org builds on macOS ship without root certificates
     tls = ssl.create_default_context(cafile=certifi.where())
     with urllib.request.urlopen(DATA_URL, timeout=120, context=tls) as response:
         payload = response.read()
@@ -46,13 +42,8 @@ def download_dataset(raw_dir: Path = RAW_DIR) -> Path:
 
 
 def load_raw(raw_dir: Path = RAW_DIR) -> pd.DataFrame:
-    """Load diabetic_data.csv with '?' as the only missing-value marker.
-
-    keep_default_na=False matters: the dataset uses the literal string 'None'
-    in A1Cresult / max_glu_serum for "test not performed", which pandas would
-    otherwise silently turn into NaN.
-    """
     download_dataset(raw_dir)
+    # keep_default_na=False: 'None' in A1Cresult / max_glu_serum means "not tested", not NaN
     df = pd.read_csv(
         raw_dir / DATA_FILE, na_values=["?"], keep_default_na=False, low_memory=False
     )
@@ -64,11 +55,7 @@ def load_raw(raw_dir: Path = RAW_DIR) -> pd.DataFrame:
 
 
 def load_id_mapping(raw_dir: Path = RAW_DIR) -> dict[str, pd.DataFrame]:
-    """Parse IDS_mapping.csv, which stacks three id->description tables.
-
-    The blocks are separated by blank lines; each starts with its own header
-    (admission_type_id / discharge_disposition_id / admission_source_id).
-    """
+    """IDS_mapping.csv stacks three id -> description tables separated by blank lines."""
     download_dataset(raw_dir)
     text = (raw_dir / MAPPING_FILE).read_text()
     blocks = [b for b in text.replace("\r\n", "\n").split("\n,\n") if b.strip()]

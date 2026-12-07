@@ -1,4 +1,3 @@
-"""Shared figure style so every PNG in figures/ reads as one set in the report."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -9,12 +8,10 @@ import pandas as pd
 FIGURES_DIR = Path(__file__).resolve().parents[1] / "figures"
 DPI = 300
 
-# Validated categorical order (blue, orange, aqua, ...); colour follows the entity:
-# blue is always "not readmitted <30", orange always "readmitted <30".
+# Blue = not readmitted, orange = readmitted; models use other colours
 COLOR_NEGATIVE = "#2a78d6"
 COLOR_POSITIVE = "#eb6834"
 CATEGORICAL = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
-# Models are entities of their own; they avoid blue/orange, which already mean the two classes.
 MODEL_COLORS = {
     "Dummy (prior)": "#898781",
     "Logistic Regression": "#1baf7a",
@@ -22,7 +19,7 @@ MODEL_COLORS = {
     "XGBoost": "#eda100",
     "kNN": "#e87ba4",
 }
-DIVERGING_CMAP = "RdBu_r"  # blue <-> red with a light neutral midpoint, for correlations
+DIVERGING_CMAP = "RdBu_r"
 INK_PRIMARY = "#0b0b0b"
 INK_SECONDARY = "#52514e"
 INK_MUTED = "#898781"
@@ -31,7 +28,6 @@ BASELINE = "#c3c2b7"
 
 
 def apply_style() -> None:
-    """Recessive grid and axes, thin marks, readable labels at report size."""
     plt.rcParams.update(
         {
             "figure.facecolor": "white",
@@ -60,7 +56,6 @@ def apply_style() -> None:
 
 
 def save_fig(fig: plt.Figure, name: str) -> Path:
-    """Save as figures/<name>.png at 300 dpi (report-ready) and return the path."""
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     path = FIGURES_DIR / f"{name}.png"
     fig.savefig(path, dpi=DPI)
@@ -74,10 +69,6 @@ def plot_rate_bars(
     xlabel: str = "",
     horizontal: bool = False,
 ) -> plt.Figure:
-    """Readmission rate per category with 95% CI whiskers and the overall rate as reference.
-
-    `table` is the output of src.eda.rate_by (index = category, columns rate/ci_low/ci_high/n).
-    """
     labels = [f"{idx}\n(n={n:,})" if not horizontal else f"{idx}  (n={n:,})" for idx, n in table["n"].items()]
     rates = table["rate"].to_numpy() * 100
     err = [rates - table["ci_low"].to_numpy() * 100, table["ci_high"].to_numpy() * 100 - rates]

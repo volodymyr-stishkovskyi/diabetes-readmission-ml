@@ -1,4 +1,3 @@
-"""Row/column cleaning of the raw encounters table, logged step by step for the report."""
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -9,8 +8,7 @@ import pandas as pd
 from src.features import map_icd9
 
 UNKNOWN = "Unknown"
-# Expired (11, 19, 20, 21) or discharged to hospice (13, 14): cannot be readmitted, or
-# end-of-life care where preventing readmission is not the goal.
+# Expired (11, 19-21) or hospice (13, 14): no readmission to prevent
 EXCLUDED_DISCHARGE: frozenset[int] = frozenset({11, 13, 14, 19, 20, 21})
 UNKNOWN_CODE_DESCRIPTIONS: frozenset[str] = frozenset({"NULL", "Not Mapped", "Not Available", "Unknown/Invalid"})
 CODE_COLUMNS: tuple[str, ...] = ("admission_type_id", "discharge_disposition_id", "admission_source_id")
@@ -31,7 +29,6 @@ class CleaningStep:
 
 
 def code_labels(mapping: pd.Series) -> dict[int, str]:
-    """id -> 'id: description' (readable one-hot names); placeholder codes -> 'Unknown'."""
     labels = {}
     for code, description in mapping.items():
         text = str(description).strip()
@@ -62,8 +59,6 @@ def _group_diagnoses(df: pd.DataFrame) -> pd.DataFrame:
 def clean_encounters(
     raw: pd.DataFrame, id_maps: dict[str, pd.Series]
 ) -> tuple[pd.DataFrame, list[CleaningStep]]:
-    """Apply every cleaning step to a copy of `raw`; return the result and a log of row/column counts."""
-
     def label_codes(df: pd.DataFrame) -> pd.DataFrame:
         return df.assign(**{col: df[col].map(code_labels(id_maps[col])).fillna(UNKNOWN) for col in CODE_COLUMNS})
 
