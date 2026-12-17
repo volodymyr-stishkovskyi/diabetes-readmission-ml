@@ -60,7 +60,7 @@ the *ranking* of the models is stable. Quote ratios and orders of magnitude, not
 ## 4. Models and metrics
 
 Same 5 `StratifiedGroupKFold` folds for every model (CV on training patients); test = 20% of patients, used once;
-95% CI from 1,000 patient-level bootstrap resamples. Metrics at threshold 0.5 unless stated.
+95% CI from 1,000 patient-level bootstrap resamples (so the smallest reportable p-value is < 0.002). Metrics at threshold 0.5 unless stated.
 
 | Model | CV ROC-AUC | CV PR-AUC | Test ROC-AUC [95% CI] | Test PR-AUC [95% CI] | Recall@0.5 | Precision@0.5 | Accuracy@0.5 | Train ROC-AUC |
 |---|---|---|---|---|---|---|---|---|
@@ -79,10 +79,10 @@ subsample 0.7, colsample_bytree 0.7, reg_lambda 5, `scale_pos_weight` = 7.77.
 | Comparison | Δ PR-AUC [95% CI] | p | Δ ROC-AUC [95% CI] | p | CV folds won |
 |---|---|---|---|---|---|
 | XGBoost − Random Forest | +0.005 [−0.002, +0.012] | 0.14 | +0.002 [−0.003, +0.006] | 0.43 | 4/5 |
-| XGBoost − Logistic Regression | +0.030 [+0.019, +0.043] | < 0.001 | +0.010 [+0.005, +0.014] | < 0.001 | 5/5 |
-| Random Forest − Logistic Regression | +0.025 [+0.013, +0.037] | < 0.001 | +0.008 [+0.002, +0.015] | 0.018 | 5/5 |
-| XGBoost − kNN | +0.029 [+0.019, +0.039] | < 0.001 | +0.024 [+0.016, +0.031] | < 0.001 | — |
-| Logistic Regression − kNN | −0.001 [−0.013, +0.010] | 0.87 | +0.014 [+0.006, +0.021] | < 0.001 | — |
+| XGBoost − Logistic Regression | +0.030 [+0.019, +0.043] | < 0.002 | +0.010 [+0.005, +0.014] | < 0.002 | 5/5 |
+| Random Forest − Logistic Regression | +0.025 [+0.013, +0.037] | < 0.002 | +0.008 [+0.002, +0.015] | 0.018 | 5/5 |
+| XGBoost − kNN | +0.029 [+0.019, +0.039] | < 0.002 | +0.024 [+0.016, +0.031] | < 0.002 | — |
+| Logistic Regression − kNN | −0.001 [−0.013, +0.010] | 0.87 | +0.014 [+0.006, +0.021] | < 0.002 | — |
 
 **Computational cost** (full training set; latency = scoring 1,000 patients, median of 5 repetitions; range over
 four full runs):
@@ -136,7 +136,7 @@ follow-up ≈ $3,000 vs ~$300 per follow-up; an assumption, hence the sensitivit
 | 5:1 | 0.585 | 37.3% | 24.2% | 17.4% | 14.0% |
 | **10:1** | **0.415** | **77.4%** | **15.3%** | **57.5%** | **16.1%** |
 | 20:1 | 0.265 | 97.7% | 12.1% | 91.9% | 3.1% |
-| 50:1 | 0.135 | 100.0% | 11.4% | 99.8% | −0.0% |
+| 50:1 | 0.135 | 100.0% | 11.4% | 99.8% | 0.0% |
 
 - At 10:1 on test: TN 7,905, FP 9,624, FN 508, TP 1,736 (fig19). Default 0.5 would give recall 57.3% and cost 0.767 per patient (13.5% saving, vs 16.1% at 0.415).
 - With `scale_pos_weight` = 7.77 the default 0.5 threshold already implies FN:FP ≈ 7.8:1, so most of the saving
@@ -173,7 +173,7 @@ columns, measured on training data), so permutation importance is used for inter
 ## 8. Arguments against kNN (with numbers)
 
 1. **No better than the simplest model:** best k = 1601, CV PR-AUC 0.200 / ROC-AUC 0.647 vs LR 0.203 / 0.661; test
-   PR-AUC tie with LR (p = 0.87) but worse ROC-AUC (−0.014, p < 0.001); XGBoost better on both (p < 0.001).
+   PR-AUC tie with LR (p = 0.87) but worse ROC-AUC (−0.014, p < 0.002); XGBoost better on both (p < 0.002).
 2. **Improves only by ceasing to be local:** PR-AUC rises from 0.133 (k = 5) to a plateau ≈ 0.199–0.200 at
    k = 801–1601 (2% of the training set); ROC-AUC peaks at k = 801. The median distance to training patients is only
    2.2x the distance to the nearest one ("nearest" is not much nearer than "typical"; cf. Beyer et al., 1999).
@@ -223,22 +223,22 @@ performance before use.
 | `fig21_shap_summary.png` | SHAP summary: direction and size of feature effects |
 | `fig22_calibration.png` | Reliability curves: raw vs isotonic-calibrated XGBoost, raw LR |
 
-## 11. References (UWE Harvard; checked against Crossref, DataCite, PubMed and publisher pages on 6 December 2026)
+## 11. References (UWE Harvard; same entries as the submitted report, plus imbalanced-learn)
 
-- Beyer, K., Goldstein, J., Ramakrishnan, R. and Shaft, U. (1999) When is "nearest neighbor" meaningful? In: Beeri, C. and Buneman, P., eds. (1999) *Database Theory – ICDT'99*. Berlin: Springer, pp. 217–235. Available from: https://doi.org/10.1007/3-540-49257-7_15 [Accessed 6 December 2026].
-- Breiman, L. (2001) Random forests. *Machine Learning*. 45 (1), pp. 5–32. Available from: https://doi.org/10.1023/A:1010933404324 [Accessed 6 December 2026].
-- Centers for Medicare & Medicaid Services (2026) *Hospital Readmissions Reduction Program (HRRP)*. Available from: https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/hospital-readmissions-reduction-program-hrrp [Accessed 6 December 2026].
-- Chawla, N.V., Bowyer, K.W., Hall, L.O. and Kegelmeyer, W.P. (2002) SMOTE: synthetic minority over-sampling technique. *Journal of Artificial Intelligence Research*. 16, pp. 321–357. Available from: https://doi.org/10.1613/jair.953 [Accessed 6 December 2026].
-- Chen, T. and Guestrin, C. (2016) XGBoost: a scalable tree boosting system. In: *Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*. New York: ACM, pp. 785–794. Available from: https://doi.org/10.1145/2939672.2939785 [Accessed 6 December 2026].
-- Clore, J., Cios, K., DeShazo, J. and Strack, B. (2014) *Diabetes 130-US Hospitals for Years 1999–2008* [dataset]. UCI Machine Learning Repository. Available from: https://doi.org/10.24432/C5230J [Accessed 6 December 2026].
-- Elkan, C. (2001) The foundations of cost-sensitive learning. In: Nebel, B., ed. (2001) *Proceedings of the 17th International Joint Conference on Artificial Intelligence*. San Francisco: Morgan Kaufmann, pp. 973–977. Available from: https://www.ijcai.org/proceedings/2001/133 [Accessed 6 December 2026].
-- Kansagara, D., Englander, H., Salanitro, A., Kagen, D., Theobald, C., Freeman, M. and Kripalani, S. (2011) Risk prediction models for hospital readmission: a systematic review. *JAMA*. 306 (15), pp. 1688–1698. Available from: https://doi.org/10.1001/jama.2011.1515 [Accessed 6 December 2026].
-- Kaufman, S., Rosset, S., Perlich, C. and Stitelman, O. (2012) Leakage in data mining: formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data*. 6 (4), pp. 1–21. Available from: https://doi.org/10.1145/2382577.2382579 [Accessed 6 December 2026].
+- Beyer, K., Goldstein, J., Ramakrishnan, R. and Shaft, U. (1999) When is "nearest neighbor" meaningful? In: Beeri, C. and Buneman, P., eds. (1999) *Database Theory – ICDT'99*. Berlin: Springer, pp. 217–235. Available from: https://doi.org/10.1007/3-540-49257-7_15 [Accessed 11 October 2026].
+- Breiman, L. (2001) Random forests. *Machine Learning*. 45 (1), pp. 5–32. Available from: https://doi.org/10.1023/A:1010933404324 [Accessed 12 December 2026].
+- Centers for Medicare & Medicaid Services (2026) *Hospital Readmissions Reduction Program (HRRP)*. Available from: https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/hospital-readmissions-reduction-program-hrrp [Accessed 12 November 2026].
+- Chawla, N.V., Bowyer, K.W., Hall, L.O. and Kegelmeyer, W.P. (2002) SMOTE: synthetic minority over-sampling technique. *Journal of Artificial Intelligence Research*. 16, pp. 321–357. Available from: https://doi.org/10.1613/jair.953 [Accessed 20 November 2026].
+- Chen, T. and Guestrin, C. (2016) XGBoost: a scalable tree boosting system. In: *Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*. New York: ACM, pp. 785–794. Available from: https://doi.org/10.1145/2939672.2939785 [Accessed 7 October 2026].
+- Clore, J., Cios, K., DeShazo, J. and Strack, B. (2014) *Diabetes 130-US Hospitals for Years 1999–2008* [dataset]. UCI Machine Learning Repository. Available from: https://doi.org/10.24432/C5230J [Accessed 6 November 2026].
+- Elkan, C. (2001) The foundations of cost-sensitive learning. In: Nebel, B., ed. (2001) *Proceedings of the 17th International Joint Conference on Artificial Intelligence*. San Francisco: Morgan Kaufmann, pp. 973–977. Available from: https://www.ijcai.org/proceedings/2001/133 [Accessed 18 November 2026].
+- Kansagara, D., Englander, H., Salanitro, A., Kagen, D., Theobald, C., Freeman, M. and Kripalani, S. (2011) Risk prediction models for hospital readmission: a systematic review. *JAMA*. 306 (15), pp. 1688–1698. Available from: https://doi.org/10.1001/jama.2011.1515 [Accessed 23 October 2026].
+- Kaufman, S., Rosset, S., Perlich, C. and Stitelman, O. (2012) Leakage in data mining: formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data*. 6 (4), pp. 1–21. Available from: https://doi.org/10.1145/2382577.2382579 [Accessed 5 October 2026].
 - Lemaître, G., Nogueira, F. and Aridas, C.K. (2017) Imbalanced-learn: a Python toolbox to tackle the curse of imbalanced datasets in machine learning. *Journal of Machine Learning Research*, 18(17), pp. 1–5. Available from: https://jmlr.org/papers/v18/16-365.html [Accessed 6 December 2026].
-- Lundberg, S.M. and Lee, S.-I. (2017) A unified approach to interpreting model predictions. In: Guyon, I. et al., eds. (2017) *Advances in Neural Information Processing Systems 30*. Red Hook, NY: Curran Associates. Available from: https://proceedings.neurips.cc/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html [Accessed 6 December 2026].
-- Niculescu-Mizil, A. and Caruana, R. (2005) Predicting good probabilities with supervised learning. In: *Proceedings of the 22nd International Conference on Machine Learning*. New York: ACM, pp. 625–632. Available from: https://doi.org/10.1145/1102351.1102430 [Accessed 6 December 2026].
-- Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J., Passos, A., Cournapeau, D., Brucher, M., Perrot, M. and Duchesnay, É. (2011) Scikit-learn: machine learning in Python. *Journal of Machine Learning Research*. 12, pp. 2825–2830. Available from: https://jmlr.org/papers/v12/pedregosa11a.html [Accessed 6 December 2026].
-- Roberts, D.R., Bahn, V., Ciuti, S., Boyce, M.S., Elith, J., Guillera-Arroita, G., Hauenstein, S., Lahoz-Monfort, J.J., Schröder, B., Thuiller, W., Warton, D.I., Wintle, B.A., Hartig, F. and Dormann, C.F. (2017) Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. *Ecography*. 40 (8), pp. 913–929. Available from: https://doi.org/10.1111/ecog.02881 [Accessed 6 December 2026].
-- Saito, T. and Rehmsmeier, M. (2015) The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets. *PLoS ONE*. 10 (3), e0118432. Available from: https://doi.org/10.1371/journal.pone.0118432 [Accessed 6 December 2026].
-- Strack, B., DeShazo, J.P., Gennings, C., Olmo, J.L., Ventura, S., Cios, K.J. and Clore, J.N. (2014) Impact of HbA1c measurement on hospital readmission rates: analysis of 70,000 clinical database patient records. *BioMed Research International*. 2014, 781670. Available from: https://doi.org/10.1155/2014/781670 [Accessed 6 December 2026].
-- Weiss, A.J. and Jiang, H.J. (2021) *Overview of Clinical Conditions With Frequent and Costly Hospital Readmissions by Payer, 2018*. HCUP Statistical Brief #278. Rockville, MD: Agency for Healthcare Research and Quality. Available from: https://hcup-us.ahrq.gov/reports/statbriefs/sb278-Conditions-Frequent-Readmissions-By-Payer-2018.jsp [Accessed 6 December 2026].
+- Lundberg, S.M. and Lee, S.-I. (2017) A unified approach to interpreting model predictions. In: Guyon, I. et al., eds. (2017) *Advances in Neural Information Processing Systems 30*. Red Hook, NY: Curran Associates, pp. 4765–4774. Available from: https://proceedings.neurips.cc/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html [Accessed 11 November 2026].
+- Niculescu-Mizil, A. and Caruana, R. (2005) Predicting good probabilities with supervised learning. In: De Raedt, L. and Wrobel, S., eds. (2005) *Proceedings of the 22nd International Conference on Machine Learning*. New York: ACM, pp. 625–632. Available from: https://doi.org/10.1145/1102351.1102430 [Accessed 6 October 2026].
+- Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J., Passos, A., Cournapeau, D., Brucher, M., Perrot, M. and Duchesnay, É. (2011) Scikit-learn: machine learning in Python. *Journal of Machine Learning Research*. 12, pp. 2825–2830. Available from: https://jmlr.org/papers/v12/pedregosa11a.html [Accessed 9 October 2026].
+- Roberts, D.R., Bahn, V., Ciuti, S., Boyce, M.S., Elith, J., Guillera-Arroita, G., Hauenstein, S., Lahoz-Monfort, J.J., Schröder, B., Thuiller, W., Warton, D.I., Wintle, B.A., Hartig, F. and Dormann, C.F. (2017) Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. *Ecography*. 40 (8), pp. 913–929. Available from: https://doi.org/10.1111/ecog.02881 [Accessed 17 November 2026].
+- Saito, T. and Rehmsmeier, M. (2015) The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets. *PLoS ONE*. 10 (3), e0118432. Available from: https://doi.org/10.1371/journal.pone.0118432 [Accessed 3 December 2026].
+- Strack, B., DeShazo, J.P., Gennings, C., Olmo, J.L., Ventura, S., Cios, K.J. and Clore, J.N. (2014) Impact of HbA1c measurement on hospital readmission rates: analysis of 70,000 clinical database patient records. *BioMed Research International*. 2014, 781670. Available from: https://doi.org/10.1155/2014/781670 [Accessed 19 November 2026].
+- Weiss, A.J. and Jiang, H.J. (2021) *Overview of Clinical Conditions With Frequent and Costly Hospital Readmissions by Payer, 2018*. HCUP Statistical Brief #278. Rockville, MD: Agency for Healthcare Research and Quality. Available from: https://hcup-us.ahrq.gov/reports/statbriefs/sb278-Conditions-Frequent-Readmissions-By-Payer-2018.jsp [Accessed 4 December 2026].
