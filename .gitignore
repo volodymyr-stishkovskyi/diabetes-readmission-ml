@@ -5,6 +5,7 @@ __pycache__/
 data/
 # Assignment brief and other students' example reports: not ours to publish
 *.pdf
+!report/diabetes_readmission_report.pdf
 .DS_Store
 
 # Personal defence notes, not part of the submission
